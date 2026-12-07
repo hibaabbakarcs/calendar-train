@@ -655,9 +655,18 @@ function arriveScr(){
  <div class="nextbar"><button class="btn" id="go">استلمي شهادتكِ ←</button></div></section>`;
  $$('#pk .chip').forEach(b=>b.onclick=()=>{S.pick=b.dataset.v;$$('#pk .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));const fb=$('#fb');fb.className='fb good';fb.textContent='التزام جميل: ابدئي بمحطة '+S.pick+' في حصتكِ القادمة.';save()});
  $$('#rt .star').forEach(b=>b.onclick=()=>{S.rate=+b.dataset.n;$$('#rt .star').forEach(x=>x.classList.toggle('on',+x.dataset.n<=S.rate));save()});
- $('#go').onclick=()=>{sfx.win();go(8)};
+ $('#go').onclick=()=>{sfx.win();sendResult();go(8)};
 }
 
+
+/* ---------- send result to Google Sheets ---------- */
+const SHEET_URL='https://script.google.com/macros/s/AKfycbwN0cqv2HLaMbfd98ZXNN68QsVW7Rcc7einPzOnFWjsZ3peFFEwYaV6gqEuX0uDFT1HWw/exec';
+function sendResult(){
+ if(S.sent)return;
+ const st=STN.find(x=>x.sh===S.pick);
+ const body=JSON.stringify({name:S.name,points:S.points,stamps:(S.stamps||[]).length,pick:st?st.t:S.pick,rate:S.rate});
+ try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:true}).then(()=>{S.sent=true;save()}).catch(()=>{})}catch(e){}
+}
 /* ---------- certificate ---------- */
 let certBlob=null,certJpg='';
 function fontsReady(){
